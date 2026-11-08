@@ -1,0 +1,143 @@
+:root {
+  --bg: #f4f5f2;
+  --card: #ffffff;
+  --ink: #15201a;
+  --muted: #5f6b64;
+  --line: #e2e6e1;
+  --accent: #0b7a3e;      /* pitch green */
+  --accent-ink: #ffffff;
+  --gold: #c99a1c;
+  --shadow: 0 10px 30px rgba(10, 30, 20, .14), 0 2px 6px rgba(10, 30, 20, .08);
+  --you: #1565ff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1412; --card: #18201c; --ink: #e9efe9; --muted: #96a39b; --line: #2a342f;
+    --accent: #2fbf6c; --accent-ink: #06210f; --gold: #e2b541;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+    --you: #5b93ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1412; --card: #18201c; --ink: #e9efe9; --muted: #96a39b; --line: #2a342f;
+  --accent: #2fbf6c; --accent-ink: #06210f; --gold: #e2b541;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+  --you: #5b93ff; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+#map { position: fixed; inset: 0; background: var(--bg); }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- panel ---------- */
+#panel {
+  position: fixed; z-index: 1000; top: 16px; left: 16px; width: 360px;
+  max-height: calc(100% - 32px); overflow: auto;
+  background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px;
+}
+.grab { display: none; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; flex: none; }
+.logo svg { width: 26px; height: 26px; }
+h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.sub { margin: 0; color: var(--muted); font-size: 13px; }
+
+.where { display: flex; flex-direction: column; gap: 8px; }
+#search { display: flex; gap: 6px; }
+#q { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+#q:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#search button { padding: 0 14px; border-radius: 10px; border: 0; background: var(--ink); color: var(--card); font-weight: 600; }
+.locate { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: transparent; font-weight: 600; font-size: 14px; }
+.locate:hover { border-color: var(--accent); color: var(--accent); }
+.locate svg { width: 18px; height: 18px; }
+.status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.status.err { color: #c62828; }
+
+.empty p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- results ---------- */
+#list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.club { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); cursor: pointer;
+  transition: border-color .15s, transform .15s; }
+.club:hover { border-color: var(--accent); transform: translateY(-1px); }
+.club.first { border: 2px solid var(--gold); padding: 12px; background:
+  linear-gradient(135deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%); }
+.club .crest { width: 52px; height: 52px; }
+.club.first .crest { width: 60px; height: 60px; }
+.club.first { grid-template-columns: 60px 1fr auto; }
+.club .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.club .name { font-weight: 700; font-size: 15.5px; line-height: 1.2; }
+.club.first .name { font-size: 17px; }
+.club .meta { font-size: 12.5px; color: var(--muted); }
+.club .dist { text-align: right; font-variant-numeric: tabular-nums; }
+.club .dist b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.club.first .dist b { font-size: 22px; }
+.club .dist span { font-size: 12px; color: var(--muted); }
+.fine { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
+
+.crest { position: relative; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); overflow: hidden; flex: none; }
+/* !important: Leaflet forces width:auto on marker images, which left-aligns narrow crests */
+.crest img { position: absolute; inset: 0; margin: auto; width: 76% !important; height: 76% !important;
+  max-width: none !important; object-fit: contain; object-position: center; }
+/* OSM tiles have no dark style; invert them for dark mode */
+.dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6); }
+.crest .fallback { font-weight: 800; font-size: 12px; letter-spacing: .02em; }
+
+/* ---------- footer controls ---------- */
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-top: 12px; border-top: 1px solid var(--line); }
+.leagues { display: flex; gap: 4px; flex-wrap: wrap; }
+.leagues button, .units button { border: 1px solid var(--line); background: transparent; border-radius: 999px;
+  padding: 4px 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.leagues button.on, .units button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.units { display: flex; gap: 2px; }
+
+/* ---------- map markers ---------- */
+/* Leaflet positions .pin with transform, so animate the inner .crest, never .pin itself */
+.pin .crest { width: 100%; height: 100%; border: 2px solid #fff; transition: transform .15s; }
+.pin:hover { z-index: 9999 !important; }
+.pin:hover .crest { transform: scale(1.18); }
+.pin.near .crest { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent), 0 2px 6px rgba(0,0,0,.35); }
+.pin.dim { opacity: .2; pointer-events: none; }
+
+.you { width: 18px; height: 18px; border-radius: 50%; background: var(--you); border: 3px solid #fff;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--you) 60%, transparent); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--you) 55%, transparent); }
+  70% { box-shadow: 0 0 0 16px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.leaflet-tooltip.dist-label { background: var(--card); color: var(--ink); border: 0; border-radius: 999px;
+  padding: 2px 8px; font: 700 12px Inter, system-ui, sans-serif; box-shadow: var(--shadow); }
+.leaflet-tooltip.dist-label::before { display: none; }
+.leaflet-tooltip.dist-label { font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid var(--line); }
+.leaflet-tooltip.dist-label.first { background: var(--gold); color: #1a1405; border-color: var(--gold); }
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.leaflet-popup-content { margin: 12px 14px; font: 14px/1.35 Inter, system-ui, sans-serif; }
+.pop { display: flex; gap: 12px; align-items: center; min-width: 200px; }
+.pop .crest { width: 48px; height: 48px; }
+.pop b { display: block; font-size: 15px; }
+.pop small { display: block; color: var(--muted); }
+.pop a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 13px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.leaflet-control-attribution { font-size: 10px; }
+
+/* ---------- phone: bottom sheet ---------- */
+@media (max-width: 640px) {
+  #panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 72%;
+    border-radius: 20px 20px 0 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); gap: 12px; }
+  .grab { display: block; align-self: center; width: 44px; height: 5px; border-radius: 3px; border: 0;
+    background: var(--line); padding: 0; margin: 2px 0 2px; }
+  #panel.collapsed .where, #panel.collapsed .empty, #panel.collapsed .controls, #panel.collapsed .fine,
+  #panel.collapsed #list li:not(:first-child) { display: none; }
+  .brand .sub { display: none; }
+  .leaflet-top.leaflet-left { top: env(safe-area-inset-top); }
+}
